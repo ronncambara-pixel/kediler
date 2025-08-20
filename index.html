@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sevimli Kediler</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #ffebee;
+            text-align: center;
+        }
+        header {
+            background-color: #ff6f61;
+            color: white;
+            padding: 1.5em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        header h1::before {
+            content: '🐾 ';
+        }
+        header h1::after {
+            content: ' 🐾';
+        }
+        .gallery {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.5em;
+            padding: 2em;
+        }
+        .gallery img {
+            max-width: 300px;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+        .gallery img:hover {
+            transform: scale(1.05);
+        }
+        .comment-section {
+            max-width: 700px;
+            margin: 2em auto;
+            background-color: #fff;
+            padding: 1.5em;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .comment-section input, .comment-section textarea {
+            width: 100%;
+            margin-bottom: 1em;
+            padding: 0.5em;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+        .comment-section textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        .comment-section button {
+            background-color: #ff6f61;
+            color: white;
+            border: none;
+            padding: 0.7em 1.5em;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        .comment-section button:hover {
+            background-color: #e65b50;
+            transform: scale(1.1);
+        }
+        .comment-section button::before {
+            content: '🐱 ';
+        }
+        .comments {
+            margin-top: 1.5em;
+            text-align: left;
+        }
+        .comment {
+            background-color: #f9f9f9;
+            padding: 1em;
+            margin: 0.5em 0;
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease-in;
+            word-wrap: break-word;
+        }
+        .comment .meta {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 0.5em;
+        }
+        .comment .like-btn {
+            background: none;
+            border: none;
+            color: #ff6f61;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .comment .like-btn::before {
+            content: '❤️ ';
+        }
+        .comment .delete-btn {
+            background: none;
+            border: none;
+            color: #e65b50;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-left: 1em;
+        }
+        .comment .delete-btn::before {
+            content: '🗑️ ';
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        footer {
+            background-color: #ff6f61;
+            color: white;
+            padding: 1em;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Sevimli Kediler</h1>
+        <p>En tatlı kedi resimlerine bak ve yorum yap!</p>
+    </header>
+
+    <div class="gallery">
+        <!-- Kedi resimleri -->
+        <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba" alt="Kedi 1">
+        <img src="https://images.unsplash.com/photo-1495360010541-f3a3f4c108f2" alt="Kedi 2">
+        <img src="https://images.unsplash.com/photo-1573865526739-10659fec78a5" alt="Kedi 3">
+    </div>
+
+    <div class="comment-section">
+        <h2>Yorum Yap</h2>
+        <input type="text" id="usernameInput" placeholder="Adınız (isteğe bağlı)">
+        <textarea id="commentInput" placeholder="Bu kediler hakkında ne düşünüyorsun?"></textarea>
+        <button onclick="addComment()">Yorum Gönder</button>
+        <h3>Yorumlar</h3>
+        <div class="comments" id="comments"></div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 Sevimli Kediler. Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script>
+        // Yorumları yerel depolamadan yükle
+        function loadComments() {
+            const comments = JSON.parse(localStorage.getItem('comments')) || [];
+            const commentsDiv = document.getElementById('comments');
+            commentsDiv.innerHTML = '';
+            comments.forEach((comment, index) => {
+                const commentElement = document.createElement('div');
+                commentElement.className = 'comment';
+                commentElement.innerHTML = `
+                    <div class="meta">${comment.username || 'Anonim'} - ${comment.timestamp}</div>
+                    <p>${comment.text}</p>
+                    <button class="like-btn" onclick="likeComment(${index})">Beğen (${comment.likes || 0})</button>
+                    <button class="delete-btn" onclick="deleteComment(${index})">Sil</button>
+                `;
+                commentsDiv.appendChild(commentElement);
+            });
+        }
+
+        // Yeni yorum ekle
+        function addComment() {
+            const usernameInput = document.getElementById('usernameInput');
+            const commentInput = document.getElementById('commentInput');
+            const commentText = commentInput.value.trim();
+            if (commentText) {
+                const comments = JSON.parse(localStorage.getItem('comments')) || [];
+                const timestamp = new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' });
+                comments.push({
+                    username: usernameInput.value.trim() || 'Anonim',
+                    text: commentText,
+                    timestamp: timestamp,
+                    likes: 0
+                });
+                localStorage.setItem('comments', JSON.stringify(comments));
+                usernameInput.value = '';
+                commentInput.value = '';
+                loadComments();
+            } else {
+                alert("Lütfen bir yorum yazın!");
+            }
+        }
+
+        // Yorum beğen
+        function likeComment(index) {
+            const comments = JSON.parse(localStorage.getItem('comments')) || [];
+            comments[index].likes = (comments[index].likes || 0) + 1;
+            localStorage.setItem('comments', JSON.stringify(comments));
+            loadComments();
+        }
+
+        // Yorum sil
+        function deleteComment(index) {
+            if (confirm('Bu yorumu silmek istediğinizden emin misiniz?')) {
+                const comments = JSON.parse(localStorage.getItem('comments')) || [];
+                comments.splice(index, 1);
+                localStorage.setItem('comments', JSON.stringify(comments));
+                loadComments();
+            }
+        }
+
+        // Sayfa yüklendiğinde yorumları göster
+        window.onload = loadComments;
+    </script>
+</body>
+</html>
